@@ -1,7 +1,9 @@
+
 package com.example.carnet.presentation.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.carnet.data.local.entity.TransactionEntity
 import com.example.carnet.data.repository.TransactionRepository
 import com.example.carnet.domain.model.Transaction
 import com.example.carnet.domain.model.TransactionType
@@ -11,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
@@ -52,4 +55,21 @@ class HomeViewModel @Inject constructor(
                 started = SharingStarted.WhileSubscribed(5000),
                 initialValue = HomeUiState()
             )
+
+    fun addTransaction(
+        label: String,
+        amount: Long,
+        type: TransactionType
+    ) {
+        viewModelScope.launch {
+            val transaction = TransactionEntity(
+                label = label.trim(),
+                amount = amount,
+                type = type.name,
+                date = System.currentTimeMillis()
+            )
+
+            repository.insertTransaction(transaction)
+        }
+    }
 }
